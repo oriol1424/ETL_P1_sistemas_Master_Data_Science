@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Resumen de Usuarios</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f8f9fa;
+            color: #333;
+        }
+        h1, h2 {
+            text-align: center;
+        }
+        .summary {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .charts {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+        .chart-container {
+            width: 45%;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        canvas {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Resumen de Usuarios</h1>
+
+    <div class="summary">
+        <p><strong>Total descargados:</strong> {{ summary.total_descargados }}</p>
+        <p><strong>Total únicos:</strong> {{ summary.total_unicos }}</p>
+        <p><strong>Hombres:</strong> {{ summary.total_hombres }}</p>
+        <p><strong>Mujeres:</strong> {{ summary.total_mujeres }}</p>
+        <p><strong>Usuarios menores de 30 años:</strong> {{ summary.usuarios_menores_30 }}</p>
+        <p><strong>Contraseñas con "1234":</strong> {{ summary.passwords_con_1234 }}</p>
+
+        <h3>Top 3 nacionalidades</h3>
+        <ul>
+            {% for n in top_nats %}
+                {% if n.nat != "Otros" %}
+                    <li>{{ n.nat }} — {{ n.count }} usuarios</li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="charts">
+        <!-- Gráfico de barras -->
+        <div class="chart-container">
+            <h2>Distribución por Género</h2>
+            <canvas id="genderChart"></canvas>
+        </div>
+
+        <!-- Gráfico de pastel -->
+        <div class="chart-container">
+            <h2>Nacionalidades</h2>
+            <canvas id="natChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // === Gráfico de barras: Hombres vs Mujeres ===
+        const genderCtx = document.getElementById('genderChart');
+        new Chart(genderCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ gender_chart.keys() | list | tojson }},
+                datasets: [{
+                    label: 'Cantidad',
+                    data: {{ gender_chart.values() | list | tojson }},
+                    backgroundColor: ['#36A2EB', '#FF6384']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // === Gráfico circular: Top 3 + Otros ===
+        const natCtx = document.getElementById('natChart');
+        new Chart(natCtx, {
+            type: 'pie',
+            data: {
+                labels: {{ top_nats | map(attribute='nat') | list | tojson }},
+                datasets: [{
+                    data: {{ top_nats | map(attribute='count') | list | tojson }},
+                    backgroundColor: ['#FFCE56', '#36A2EB', '#FF6384', '#AAAAAA']
+                }]
+            },
+            options: { responsive: true }
+        });
+    </script>
+</body>
+</html>
